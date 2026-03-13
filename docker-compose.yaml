@@ -1,0 +1,68 @@
+services:
+  ms1:
+    image: node:20-alpine
+    container_name: ms1
+    working_dir: /app
+    volumes:
+      - ./ms-1:/app
+    command: sh -c "npm install && node index.js"
+    environment:
+      - MONGO_URI=mongodb://jehiel:Jehiel*@mongo1_1:27017,mongo1_2:27017,mongo1_3:27017/agenda?replicaSet=rs0&authSource=admin
+    networks:
+      - clu_network
+
+  ms1_1:
+    image: node:20-alpine
+    container_name: ms1_1
+    working_dir: /app
+    volumes:
+      - ./ms-1:/app
+    command: sh -c "npm install && node index.js"
+    environment:
+      - MONGO_URI=mongodb://jehiel:Jehiel*@mongo1_1:27017,mongo1_2:27017,mongo1_3:27017/agenda?replicaSet=rs0&authSource=admin
+    networks:
+      - clu_network
+
+  ms2:
+    image: node:20-alpine
+    container_name: ms2
+    working_dir: /app
+    volumes:
+      - ./ms-2:/app
+    command: sh -c "npm install && node index.js"
+    environment:
+      - MONGO_URI=mongodb://jehiel:Jehiel*@mongo1_4:27017,mongo1_5:27017,mongo1_6:27017/agenda?replicaSet=rs1&authSource=admin
+    networks:
+      - clu_network
+
+  ms2_2:
+    image: node:20-alpine
+    container_name: ms2_2
+    working_dir: /app
+    volumes:
+      - ./ms-2:/app
+    command: sh -c "npm install && node index.js"
+    environment:
+      - MONGO_URI=mongodb://jehiel:Jehiel*@mongo1_4:27017,mongo1_5:27017,mongo1_6:27017/agenda?replicaSet=rs1&authSource=admin
+    networks:
+      - clu_network
+
+  nginx:
+    image: nginx
+    container_name: agenda-nginx-1
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - clu_network
+    depends_on:
+      - ms1
+      - ms1_1
+      - ms2
+      - ms2_2
+
+networks:
+  clu_network:
+    external: true
+    name: dockercompose_default
